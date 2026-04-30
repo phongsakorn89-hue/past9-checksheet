@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAST-9 Check Sheet</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+<style>
+:root{
+  --navy:#1a3356;--navy2:#0f2040;--blue:#1a56db;--blue2:#e8f0fe;
+  --red:#dc2626;--red2:#fef2f2;--red3:#fca5a5;
+  --green:#16a34a;--green2:#f0fdf4;--green3:#86efac;
+  --amber:#d97706;--amber2:#fffbeb;--amber3:#fcd34d;
+  --gray1:#f9fafb;--gray2:#f3f4f6;--gray3:#e5e7eb;--gray5:#6b7280;--gray8:#1f2937;
+  --ccp:#7c3aed;--ccp2:#f5f3ff;--ccp3:#c4b5fd;
+  --r:10px;--rs:6px;--sh:0 1px 4px rgba(0,0,0,.08)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun','Segoe UI',sans-serif;background:#eef2f7;font-size:14px;color:var(--gray8)}
+/* Header */
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.brand{font-size:15px;font-weight:700}.brand-sub{font-size:10px;opacity:.5;font-family:monospace;margin-top:1px}
+.clk{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:3px 12px;font-size:12px;font-family:monospace;display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+/* Progress */
+.pwrap{background:#fff;border-bottom:1px solid var(--gray3);padding:10px 20px;overflow-x:auto;position:sticky;top:53px;z-index:100;box-shadow:var(--sh)}
+.psteps{display:flex;gap:0;min-width:max-content}
+.spill{display:flex;align-items:center;cursor:pointer}
+.spill .pi{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;transition:all .15s;white-space:nowrap;border:1px solid transparent}
+.pi.step-done{background:var(--green2);color:var(--green);border-color:var(--green3)}
+.pi.step-warn{background:var(--amber2);color:var(--amber);border-color:var(--amber3)}
+.pi.step-empty{background:var(--gray2);color:var(--gray5);border-color:var(--gray3)}
+.pi.active{background:var(--navy);color:#fff}
+.snum{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.pi.step-done .snum{background:var(--green);color:#fff}
+.pi.step-warn .snum{background:var(--amber);color:#fff}
+.pi.step-empty .snum{background:var(--gray3);color:var(--gray5)}
+.pi.active .snum{background:rgba(255,255,255,.25);color:#fff}
+.sarr{color:var(--gray3);font-size:12px;padding:0 4px}
+/* Main */
+main{max-width:980px;margin:0 auto;padding:16px 14px 100px}
+.card{background:#fff;border-radius:var(--r);border:1px solid var(--gray3);box-shadow:var(--sh);margin-bottom:12px;overflow:hidden}
+.ch{padding:10px 16px;background:var(--gray1);border-bottom:1px solid var(--gray3);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ct{font-size:12px;font-weight:700;color:var(--gray8);text-transform:uppercase;letter-spacing:.5px}
+.cb{padding:14px 16px}
+/* Form */
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--gray5);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+input,select,textarea{width:100%;border:1px solid var(--gray3);border-radius:var(--rs);padding:7px 10px;font-size:13px;font-family:inherit;color:var(--gray8);background:#fff;transition:border-color .15s}
+input[type=number]{text-align:right}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+input.fail{border-color:var(--red)!important;background:var(--red2)!important}
+input.warn{border-color:var(--amber)!important;background:var(--amber2)!important}
+/* Checklist */
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:7px}
+.ci{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--gray3);border-radius:var(--rs);background:#fff;transition:background .1s}
+.ci.ok{background:var(--green2);border-color:var(--green3)}
+.ci.ng{background:var(--red2);border-color:var(--red3)}
+.cno{font-size:11px;font-weight:700;color:var(--gray5);min-width:20px}
+.clbl{flex:1;font-size:13px}
+.cstd{font-size:10px;color:var(--gray5);white-space:nowrap;font-family:monospace;margin:0 4px}
+.cbtns{display:flex;gap:3px}
+.cb2{padding:3px 9px;border-radius:4px;border:1px solid var(--gray3);background:#fff;font-size:11px;font-weight:600;cursor:pointer;transition:all .1s}
+.cb2.ok-b.s{background:var(--green);color:#fff;border-color:var(--green)}
+.cb2.ng-b.s{background:var(--red);color:#fff;border-color:var(--red)}
+/* Table */
+.ptw{overflow-x:auto}
+table.pt{border-collapse:collapse;width:100%;font-size:12px}
+table.pt th{background:var(--navy);color:#fff;padding:7px 10px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+table.pt td{padding:6px 10px;border-bottom:1px solid var(--gray2);vertical-align:middle}
+table.pt tr:hover td{background:var(--gray1)}
+table.pt tr.ccp-row td{background:var(--ccp2)}
+table.pt tr.ccp-row:hover td{background:#ede9fe}
+.sr td{background:var(--gray2)!important;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gray5);padding:5px 10px}
+td.tc{font-family:monospace;font-size:11px;color:var(--gray5);white-space:nowrap}
+td.tc.ccp{color:#7c3aed;font-weight:700}
+td.sc{font-family:monospace;font-size:11px;color:var(--gray5);white-space:nowrap}
+td.ic input,td.ic select{width:90px;text-align:right;border:1px solid var(--gray3);border-radius:4px;padding:4px 6px;font-size:12px}
+/* Badge */
+.bdg{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700}
+.bp{background:var(--green2);color:var(--green);border:1px solid var(--green3)}
+.bf{background:var(--red2);color:var(--red);border:1px solid var(--red3)}
+.bccp{background:var(--ccp2);color:var(--ccp);border:1px solid var(--ccp3)}
+.bna{color:#ccc;font-size:11px}
+/* Alert */
+.al{padding:8px 12px;border-radius:var(--rs);font-size:12px;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px}
+.al-ccp{background:var(--ccp2);border:1px solid var(--ccp3);color:#5b21b6}
+.al-warn{background:var(--amber2);border:1px solid var(--amber3);color:#92400e}
+.al-info{background:var(--blue2);border:1px solid #93c5fd;color:#1e40af}
+.al-ok{background:var(--green2);border:1px solid var(--green3);color:#166534}
+.al-red{background:var(--red2);border:1px solid var(--red3);color:#991b1b}
+/* Timeline / Hourly */
+.tlw{overflow-x:auto}
+table.tl{border-collapse:collapse;font-size:12px;width:100%}
+table.tl th{background:var(--navy);color:#fff;padding:7px 10px;white-space:nowrap;font-size:11px;text-align:center}
+table.tl td{padding:5px 7px;border:1px solid var(--gray2);vertical-align:middle}
+td.pl{background:var(--gray1);font-size:11px;min-width:220px;position:sticky;left:0;z-index:1;border-right:2px solid var(--gray3)}
+td.pl.ccpl{background:var(--ccp2);font-family:monospace;font-weight:700;color:#6d28d9}
+td.vp{background:var(--green2)}
+td.vf{background:var(--red2)}
+table.tl td input{width:80px;text-align:center;border:1px solid var(--gray3);border-radius:4px;padding:4px;font-size:12px;background:#fff}
+th.addth button{background:rgba(255,255,255,.15);border:1px dashed rgba(255,255,255,.4);color:#fff;border-radius:4px;padding:5px 8px;cursor:pointer;font-size:11px;width:calc(100% - 8px);margin:4px}
+/* SD Tank */
+.tank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px}
+.tank-card{border:1px solid var(--gray3);border-radius:var(--rs);overflow:hidden}
+.tank-hd{background:var(--navy);color:#fff;padding:6px 10px;font-size:11px;font-weight:700}
+.tank-bd{padding:10px}
+/* CIP */
+.cip-card{background:#fff;border:1.5px solid var(--gray3);border-radius:var(--r);margin-bottom:10px;overflow:hidden;box-shadow:var(--sh)}
+.cip-hdr{padding:10px 14px;background:var(--gray1);display:flex;align-items:center;justify-content:space-between;cursor:pointer;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--gray3)}
+.cip-hdr:hover{background:var(--gray2)}
+.cip-num{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.cip-body{display:none;border-top:1px solid var(--gray3)}
+.cip-body.open{display:block}
+.sdiv{background:var(--navy2);color:#fff;padding:6px 14px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sn2{background:rgba(255,255,255,.2);border-radius:20px;padding:2px 10px;font-size:11px}
+/* Summary */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-bottom:12px}
+.sc2{background:#fff;border:1px solid var(--gray3);border-radius:var(--r);padding:11px 13px;box-shadow:var(--sh)}
+.sl{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--gray5);margin-bottom:3px}
+.sv{font-size:20px;font-weight:700}
+.sv.g{color:var(--green)}.sv.r{color:var(--red)}.sv.a{color:var(--amber)}.sv.p{color:var(--ccp)}
+/* Bottom Nav */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--gray3);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:100;box-shadow:0 -2px 8px rgba(0,0,0,.08)}
+.btn{padding:8px 20px;border-radius:var(--rs);border:none;font-size:13px;font-family:inherit;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-p{background:var(--blue);color:#fff}.btn-p:hover{background:#1740b0}
+.btn-s{background:#fff;color:var(--gray8);border:1px solid var(--gray3)}.btn-s:hover{background:var(--gray1)}
+.btn-g{background:var(--green);color:#fff}.btn-g:hover{background:#15803d}
+.btn-r{background:var(--red);color:#fff}
+.bind{font-size:12px;color:var(--gray5);font-weight:500}
+@media(max-width:600px){main{padding:10px 8px 90px}.frow{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">PAST-9 · Check Sheet</div><div class="brand-sub">F-PS-Q-070 · Rev.1 · CP-MEIJI CO., LTD</div></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <div class="clk"><span class="dot"></span><span id="clock">--:--</span></div>
+    <button class="btn btn-s" onclick="newDay()" style="padding:5px 14px;font-size:12px;color:#fff;border-color:rgba(255,255,255,.3)">↺ เริ่มวันใหม่</button>
+    <button class="btn btn-g" id="btn-export" onclick="exportExcel().catch(e=>alert('Export Error: '+e.message))" style="display:none;padding:5px 14px;font-size:12px">⬇ Export Excel</button>
+  </div>
+</header>
+<div class="pwrap"><div class="psteps" id="psteps"></div></div>
+<main id="mc"></main>
+<div class="bnav">
+  <button class="btn btn-s" id="btn-back" onclick="goBack()">← ย้อนกลับ</button>
+  <span class="bind" id="bind"></span>
+  <button class="btn btn-p" id="btn-next" onclick="goNext()">ถัดไป →</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  STEPS DEFINITION
+// ══════════════════════════════════════════════
+const WS=[
+  {id:"info",      short:"ข้อมูลทั่วไป"},
+  {id:"checklist", short:"Pre-Start"},
+  {id:"sd_tank",   short:"SD Tank QC"},
+  {id:"sip",       short:"SIP / Standby"},
+  {id:"production",short:"Production"},
+  {id:"cip",       short:"CIP"},
+  {id:"summary",   short:"สรุป"},
+];
+
+// ══════════════════════════════════════════════
+//  CHECKLIST ITEMS (8 items from F-PS-Q-070)
+// ══════════════════════════════════════════════
+const CL=[
+  {no:1, lbl:"CIP Final เสร็จก่อน Start เครื่องทุกครั้ง",         std:"ถูกต้อง"},
+  {no:2, lbl:"ถอด Damper เช็คทำความสะอาด",                         std:"สะอาด"},
+  {no:3, lbl:"Valve Auto ทุกตัว",                                   std:"ถูกต้อง"},
+  {no:4, lbl:"เปิดน้ำหล่อเย็นของ HOMO",                            std:"เปิด"},
+  {no:5, lbl:"ตรวจสอบระดับน้ำมันเครื่องของ Clarifier",             std:"ปกติ"},
+  {no:6, lbl:"ตรวจสอบระดับน้ำมันเครื่องของ Homogenizer",           std:"ปกติ"},
+  {no:7, lbl:"ตรวจสอบระดับน้ำมันไฮดรอลิกของ Homogenizer",          std:"ปกติ"},
+  {no:8, lbl:"เปิด Valve น้ำ Soft, Steam, น้ำเย็น, ลม",           std:"เปิด"},
+];
+
+// ══════════════════════════════════════════════
+//  PARAMETERS — 3 phases: SIP(Step7), Standby(Step11), Production
+//  STD from F-PS-Q-070-R1
+// ══════════════════════════════════════════════
+const PARAMS=[
+  // === LEVEL ===
+  {id:"lica901",  tag:"LICA901", label:"Level BTD",                      unit:"kg",   sec:"Level",
+   sip:{min:50,max:300}, stb:{min:50,max:300}, prod:{min:50,max:300}},
+  {id:"lic902",   tag:"LIC902",  label:"Level Holding Tank",              unit:"kg",   sec:"Level",
+   sip:{min:50,max:300}, stb:{min:50,max:300}, prod:{min:50,max:800}},
+  {id:"line_leak",tag:"-",       label:"ตรวจสอบไลน์รั่วขณะผลิต",        unit:"",     sec:"Level", isCheck:true,
+   sip:{ok:"ไม่รั่ว"}, stb:{ok:"ไม่รั่ว"}, prod:{ok:"ไม่รั่ว"}},
+  // === PRESSURE PRODUCT ===
+  {id:"pia901",   tag:"PIA901",  label:"Pressure to Regen. Plate R1",    unit:"MPa",  sec:"Pressure Product",
+   sip:{min:0.2,max:0.6}, stb:{min:0.2,max:0.6}, prod:{min:0.2,max:0.6}},
+  {id:"pia902",   tag:"PIA902",  label:"Pressure to Regen. Plate R2",    unit:"MPa",  sec:"Pressure Product",
+   sip:{min:0.2,max:0.7}, stb:{min:0.2,max:0.7}, prod:{min:0.2,max:0.7}},
+  {id:"pia903",   tag:"PIA903",  label:"Pressure from Regen. Plate R2",  unit:"MPa",  sec:"Pressure Product",
+   sip:{min:0.2,max:0.7}, stb:{min:0.2,max:0.6}, prod:{min:0.2,max:0.6}},
+  {id:"pia904",   tag:"PIA904",  label:"Pressure from Regen. Plate R1",  unit:"MPa",  sec:"Pressure Product",
+   sip:{min:0.2,max:0.7}, stb:{min:0.2,max:0.7}, prod:{min:0.2,max:0.7}},
+  {id:"pia_r1",   tag:"PIA-R1",  label:"Pressure plate Diff R1",         unit:"MPa",  sec:"Pressure Product",
+   sip:null, stb:{min:0.030}, prod:{min:0.030}},
+  {id:"pia_r2",   tag:"PIA-R2",  label:"Pressure plate Diff R2",         unit:"MPa",  sec:"Pressure Product",
+   sip:null, stb:{min:0.030}, prod:{min:0.030}},
+  {id:"pi01",     tag:"PI01",    label:"Pressure P801 to R1",             unit:"Bar",  sec:"Pressure Product",
+   sip:{min:2.0,max:5.0}, stb:{min:2.0,max:5.0}, prod:{min:2.0,max:5.0}},
+  {id:"pi03",     tag:"PI03",    label:"Pressure from P802 to HOMO",      unit:"Bar",  sec:"Pressure Product",
+   sip:{min:5.0,max:6.0}, stb:{min:5.0,max:6.0}, prod:{min:3.0,max:6.0}},
+  {id:"pi04",     tag:"PI04",    label:"Pressure from HOMO to R2",        unit:"Bar",  sec:"Pressure Product",
+   sip:{min:5.0,max:6.0}, stb:{min:5.0,max:6.0}, prod:{min:4.0,max:6.0}},
+  {id:"pi06",     tag:"PI06",    label:"Pressure from R2 to P803",        unit:"Bar",  sec:"Pressure Product",
+   sip:{min:4.0,max:8.0}, stb:{min:4.0,max:8.0}, prod:{min:4.0,max:8.0}},
+  {id:"pi05",     tag:"PI05",    label:"Pressure from P803 to H2",        unit:"Bar",  sec:"Pressure Product",
+   sip:{min:4.0,max:8.0}, stb:{min:4.0,max:8.0}, prod:{min:4.0,max:8.0}},
+  {id:"pi07",     tag:"PI07",    label:"Pressure H2 (Holding tube)",      unit:"Bar",  sec:"Pressure Product",
+   sip:{min:4.0,max:8.0}, stb:{min:4.0,max:8.0}, prod:{min:4.0,max:8.0}},
+  {id:"pic905",   tag:"PIC905",  label:"Pressure C1 to T911/T921/T931",  unit:"Bar",  sec:"Pressure Product",
+   sip:{min:3.0,max:6.0}, stb:{min:3.0,max:6.0}, prod:{min:3.0,max:6.0}},
+  // === PRESSURE HOT WATER ===
+  {id:"pis01",    tag:"PIS01",   label:"Pressure Steam in H1",            unit:"Bar",  sec:"Pressure Hot Water",
+   sip:{min:0,max:1.0}, stb:{min:0,max:1.0}, prod:{min:0,max:1.0}},
+  {id:"pih01",    tag:"PIH01",   label:"Pressure Hot Water in H2",        unit:"Bar",  sec:"Pressure Hot Water",
+   sip:{min:2.0,max:5.0}, stb:{min:2.0,max:4.0}, prod:{min:2.0,max:4.0}},
+  {id:"pih02",    tag:"PIH02",   label:"Pressure Hot Water from H2",      unit:"Bar",  sec:"Pressure Hot Water",
+   sip:{min:2.0,max:6.0}, stb:{min:2.0,max:4.0}, prod:{min:2.0,max:4.0}},
+  {id:"pia905",   tag:"PIA905",  label:"Pressure Main Steam",             unit:"Bar",  sec:"Pressure Hot Water",
+   sip:{min:6.0,max:9.0}, stb:{min:6.0,max:9.0}, prod:{min:6.0,max:9.0}},
+  // === PRESSURE COOLING ===
+  {id:"pc01",     tag:"PC01",    label:"Pressure Cooling Water in C1",    unit:"Bar",  sec:"Pressure Cooling",
+   sip:{min:1.0,max:3.0}, stb:{min:1.0,max:3.0}, prod:{min:1.0,max:3.0}},
+  {id:"pc02",     tag:"PC02",    label:"Pressure Cooling (Main)",         unit:"Bar",  sec:"Pressure Cooling",
+   sip:{min:2.0,max:4.0}, stb:{min:2.0,max:4.0}, prod:{min:2.0,max:4.0}},
+  // === HOMOGENIZER ===
+  {id:"homo_total",tag:"-",      label:"Hydraulic Pressure Stage Total",  unit:"Bar",  sec:"Homogenizer Alex 300",
+   sip:null, stb:null, prod:{min:145,max:145}, isExact:true},
+  {id:"homo_s2",   tag:"-",      label:"Hydraulic Pressure Stage 2",      unit:"Bar",  sec:"Homogenizer Alex 300",
+   sip:null, stb:null, prod:{min:30,max:30}, isExact:true},
+  {id:"homo_cool", tag:"-",      label:"Water Cooling Piston HOMO",       unit:"",     sec:"Homogenizer Alex 300", isCheck:true,
+   sip:null, stb:null, prod:{ok:"ON"}},
+  // === FLOW RATE ===
+  {id:"fia901",    tag:"FIA901", label:"Product Flow Rate",               unit:"L/h",  sec:"Flow Rate", isCCP:true,
+   sip:{min:11000,max:13500}, stb:{min:11000,max:13000}, prod:{min:11000,max:13000}},
+  {id:"fi903",     tag:"FI903",  label:"Hot Water Flow Rate",             unit:"L/h",  sec:"Flow Rate",
+   sip:{min:11000,max:16000}, stb:{min:11000,max:16000}, prod:{min:11000,max:16000}},
+  // === TEMPERATURE PRODUCT ===
+  {id:"tic901",    tag:"TIC901", label:"Temp. Product Outlet H1",         unit:"°C",   sec:"Temperature Product",
+   sip:{min:115,max:120}, stb:{min:80,max:90}, prod:{min:80,max:90}},
+  {id:"tica902",   tag:"TICA902",label:"Temp. Product Outlet H2",         unit:"°C",   sec:"Temperature Product",
+   sip:{min:130,max:135}, stb:{min:125,max:132}, prod:{min:125,max:132}},
+  {id:"tia903",    tag:"TIA903", label:"Temp. Product Outlet H2 (CCP)",   unit:"°C",   sec:"Temperature Product", isCCP:true,
+   sip:{min:130,max:135}, stb:{min:125,max:132}, prod:{min:125}},
+  {id:"tia906",    tag:"TIA906", label:"Temp. Hot Water",                 unit:"°C",   sec:"Temperature Product",
+   sip:{min:130,max:135}, stb:{min:130,max:135}, prod:{min:130,max:135}},
+  {id:"tica904",   tag:"TICA904",label:"Temp. Product Cooling C1",        unit:"°C",   sec:"Temperature Product",
+   sip:{min:110,max:120}, stb:{min:25,max:40}, prod:{max:8}},
+  {id:"tia905",    tag:"TIA905", label:"Temp. Product End Line",          unit:"°C",   sec:"Temperature Product",
+   sip:{min:110,max:120}, stb:{min:25,max:40}, prod:null},
+  // === CLARIFIER ===
+  {id:"pic01",     tag:"PIC01",  label:"Pressure Clarifier Inlet",        unit:"Bar",  sec:"Clarifier (GEA Ecoclean)",
+   sip:{min:1.0,max:3.0}, stb:{min:1.0,max:3.0}, prod:{min:1.0,max:3.0}},
+  {id:"pic02",     tag:"PIC02",  label:"Pressure Clarifier Outlet",       unit:"Bar",  sec:"Clarifier (GEA Ecoclean)",
+   sip:{min:1.0,max:4.0}, stb:{min:1.0,max:4.0}, prod:{min:1.0,max:4.0}},
+  {id:"pic03",     tag:"PIC03",  label:"Pressure Air",                    unit:"Bar",  sec:"Clarifier (GEA Ecoclean)",
+   sip:{min:5.0,max:7.0}, stb:{min:5.0,max:7.0}, prod:{min:5.0,max:7.0}},
+  {id:"pic05",     tag:"PIC05",  label:"Operating Water",                 unit:"Bar",  sec:"Clarifier (GEA Ecoclean)",
+   sip:{min:2.0,max:4.0}, stb:{min:2.0,max:4.0}, prod:{min:2.0,max:4.0}},
+];
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let cur=0;
+function newState(){
+  return {
+    date: new Date().toISOString().slice(0,10),
+    operator:"", shift:"",
+    checklist:{},
+    sd_tanks:[{no:"",product:"",temp:"",alc11:"",alc12:"",fat:"",qc:"",op:""},
+              {no:"",product:"",temp:"",alc11:"",alc12:"",fat:"",qc:"",op:""},
+              {no:"",product:"",temp:"",alc11:"",alc12:"",fat:"",qc:"",op:""},
+              {no:"",product:"",temp:"",alc11:"",alc12:"",fat:"",qc:"",op:""}],
+    machine_start:"",
+    filter:{before_prod:"",before_size:"",after_prod:"",after_size:""},
+    tica902_test:"",
+    sip:{time:"", vals:{}},
+    standby:{time:"", vals:{}},
+    prod_hourly:[],
+    cip_rounds:[newCIP()],
+    residual:{time:"",point:"",value:""},
+  };
+}
+function newCIP(){
+  return {id:Date.now()+Math.random(), label:"MID/Final", type:"final",
+    start:"", end:"",
+    al:{on:false, time:"",temp:"",conc:"",flow:""},
+    ac:{on:false, time:"",temp:"",conc:"",flow:""},
+    al2:{on:false,time:"",temp:"",conc:"",flow:""},
+    residual:{time:"",point:"",value:""}};
+}
+function newHourly(){
+  return {id:Date.now()+Math.random(), hour:"", vals:{}};
+}
+
+let S;
+let expandedCIP=new Set();
+function load(){
+  try{const r=localStorage.getItem("past9_v1");if(r){S=JSON.parse(r);if(!S.cip_rounds)S.cip_rounds=[newCIP()];if(!expandedCIP.size)S.cip_rounds.forEach(c=>expandedCIP.add(c.id));}}
+  catch(e){}
+  if(!S){S=newState();S.cip_rounds.forEach(c=>expandedCIP.add(c.id));}
+}
+function save(){try{localStorage.setItem("past9_v1",JSON.stringify(S));}catch(e){}}
+
+// ══════════════════════════════════════════════
+//  VALIDATION HELPERS
+// ══════════════════════════════════════════════
+function evalParam(p, phase, val){
+  const std=p[phase];
+  if(!std||val===""||val===undefined||val===null)return null;
+  if(p.isCheck||p.isExact){
+    if(p.isCheck)return val===std.ok;
+    const v=parseFloat(val);return !isNaN(v)&&v===std.min;
+  }
+  const v=parseFloat(val);
+  if(isNaN(v))return null;
+  const ok=(std.min===undefined||v>=std.min)&&(std.max===undefined||v<=std.max);
+  return ok;
+}
+function stdLabel(p, phase){
+  const std=p[phase];
+  if(!std)return "—";
+  if(p.isCheck)return std.ok;
+  if(p.isExact)return `= ${std.min}`;
+  if(std.min!==undefined&&std.max!==undefined)return `${std.min}–${std.max}`;
+  if(std.min!==undefined)return `≥${std.min}`;
+  if(std.max!==undefined)return `≤${std.max}`;
+  return "—";
+}
+function badgeHtml(pass, isCCP){
+  if(pass===null)return `<span class="bna">—</span>`;
+  if(pass)return `<span class="bdg bp">PASS</span>`;
+  return isCCP?`<span class="bdg bccp">⚠ CCP FAIL</span>`:`<span class="bdg bf">FAIL</span>`;
+}
+function inputClass(pass){
+  if(pass===false)return " fail";
+  return "";
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function goNext(){if(cur<WS.length-1){cur++;render();}}
+function goBack(){if(cur>0){cur--;render();}}
+
+// ══════════════════════════════════════════════
+//  RENDER DISPATCHER
+// ══════════════════════════════════════════════
+function render(){
+  renderProgress();
+  const mc=document.getElementById("mc");
+  const ws=WS[cur];
+  if(ws.id==="info")mc.innerHTML=renderInfo();
+  else if(ws.id==="checklist")mc.innerHTML=renderChecklist();
+  else if(ws.id==="sd_tank")mc.innerHTML=renderSDTank();
+  else if(ws.id==="sip")mc.innerHTML=renderSIP();
+  else if(ws.id==="production")mc.innerHTML=renderProduction();
+  else if(ws.id==="cip")mc.innerHTML=renderCIP();
+  else if(ws.id==="summary")mc.innerHTML=renderSummary();
+  bindAll();
+  document.getElementById("bind").textContent=`${cur+1} / ${WS.length}`;
+  document.getElementById("btn-back").style.display=cur===0?"none":"";
+  document.getElementById("btn-next").textContent=cur===WS.length-1?"✓ เสร็จสิ้น":"ถัดไป →";
+  document.getElementById("btn-export").style.display=cur===WS.length-1?"":"none";
+  window.scrollTo(0,0);
+}
+
+function renderProgress(){
+  const ps=document.getElementById("psteps");
+  ps.innerHTML=WS.map((w,i)=>{
+    const status=i===cur?"active":getStepStatus(w.id);
+    return `<div class="spill" onclick="cur=${i};render()"><div class="pi ${status}"><span class="snum">${i+1}</span>${w.short}</div>${i<WS.length-1?'<span class="sarr">›</span>':""}</div>`;
+  }).join("");
+}
+
+function getStepStatus(id){
+  if(id==="info"){const ok=S.date&&S.operator;return ok?"step-done":"step-empty";}
+  if(id==="checklist"){const vals=Object.values(S.checklist);if(!vals.length)return "step-empty";const ng=vals.some(v=>v==="NG");return ng?"step-warn":"step-done";}
+  if(id==="sd_tank"){const ok=S.sd_tanks.some(t=>t.product);return ok?"step-done":"step-empty";}
+  if(id==="sip"){const ok=Object.keys(S.sip.vals).length>0||Object.keys(S.standby.vals).length>0;return ok?"step-done":"step-empty";}
+  if(id==="production"){const ok=S.prod_hourly.length>0;return ok?"step-done":"step-empty";}
+  if(id==="cip"){const ok=S.cip_rounds.some(c=>c.al.conc||c.ac.conc);return ok?"step-done":"step-empty";}
+  return "step-empty";
+}
+
+// ══════════════════════════════════════════════
+//  SECTION: INFO
+// ══════════════════════════════════════════════
+function renderInfo(){
+  return `<div class="card">
+  <div class="ch"><span class="ct">ข้อมูลทั่วไป</span></div>
+  <div class="cb">
+    <div class="frow" style="max-width:600px">
+      <div class="fg"><label>วันที่</label><input type="date" value="${S.date}" oninput="S.date=this.value;save()"></div>
+      <div class="fg"><label>Operator</label><input type="text" value="${S.operator}" placeholder="ชื่อผู้บันทึก" oninput="S.operator=this.value;save()"></div>
+      <div class="fg"><label>กะ (Shift)</label>
+        <select onchange="S.shift=this.value;save()">
+          <option value="">— เลือก —</option>
+          ${["A","B","C"].map(s=>`<option${S.shift===s?" selected":""}>${s}</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>เวลา Start Machine</label><input type="time" value="${S.machine_start||""}" onchange="S.machine_start=this.value;save()"></div>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--gray3);margin:10px 0">
+    <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--gray5);margin-bottom:8px;letter-spacing:.5px">Filter</div>
+    <div class="frow" style="max-width:600px">
+      <div class="fg"><label>ก่อนผลิต – เวลา</label><input type="time" value="${S.filter.before_prod||""}" onchange="S.filter.before_prod=this.value;save()"></div>
+      <div class="fg"><label>ก่อนผลิต – ขนาด Mesh</label><input type="text" value="${S.filter.before_size||""}" placeholder="60 / 40" oninput="S.filter.before_size=this.value;save()"></div>
+      <div class="fg"><label>หลังผลิต – เวลา</label><input type="time" value="${S.filter.after_prod||""}" onchange="S.filter.after_prod=this.value;save()"></div>
+      <div class="fg"><label>หลังผลิต – ขนาด Mesh</label><input type="text" value="${S.filter.after_size||""}" placeholder="60 / 40" oninput="S.filter.after_size=this.value;save()"></div>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--gray3);margin:10px 0">
+    <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--gray5);margin-bottom:8px;letter-spacing:.5px">TICA902 Test</div>
+    <div class="frow" style="max-width:300px">
+      <div class="fg"><label>TICA902 ทดสอบ Down ที่ Temp (°C)</label><input type="number" step="any" value="${S.tica902_test||""}" oninput="S.tica902_test=this.value;save()"></div>
+    </div>
+  </div>
+</div>`;
+}
+
+// ══════════════════════════════════════════════
+//  SECTION: CHECKLIST
+// ══════════════════════════════════════════════
+function renderChecklist(){
+  let ng=CL.filter(c=>S.checklist[c.no]==="NG");
+  let ok=CL.filter(c=>S.checklist[c.no]==="OK");
+  return `<div class="card">
+  <div class="ch"><span class="ct">การตรวจเช็คเครื่องจักรก่อนการปฏิบัติงาน</span>
+    <span style="font-size:11px;color:var(--gray5)">${ok.length}/${CL.length} รายการ</span></div>
+  <div class="cb">
+    ${ng.length?`<div class="al al-red">⚠ NG ${ng.length} รายการ: ${ng.map(c=>c.no).join(", ")}</div>`:""}
+    <div class="cg">
+    ${CL.map(c=>{const v=S.checklist[c.no]||"";const cls=v==="OK"?"ok":v==="NG"?"ng":"";
+      return `<div class="ci ${cls}">
+        <span class="cno">${c.no}</span>
+        <span class="clbl">${c.lbl}</span>
+        <span class="cstd">${c.std}</span>
+        <div class="cbtns">
+          <button class="cb2 ok-b${v==="OK"?" s":""}" onclick="setCL(${c.no},'OK')">OK</button>
+          <button class="cb2 ng-b${v==="NG"?" s":""}" onclick="setCL(${c.no},'NG')">NG</button>
+        </div>
+      </div>`;}).join("")}
+    </div>
+  </div>
+</div>`;
+}
+function setCL(no,val){S.checklist[no]=val;save();render();}
+
+// ══════════════════════════════════════════════
+//  SECTION: SD TANK QC
+// ══════════════════════════════════════════════
+function renderSDTank(){
+  return `<div class="card">
+  <div class="ch"><span class="ct">การตรวจสอบคุณภาพผลิตภัณฑ์ก่อนการผลิต (SD Tank)</span></div>
+  <div class="cb">
+    <div class="al al-info" style="margin-bottom:12px">STD อุณหภูมิ SD Tank: <b>&lt;8°C</b></div>
+    <div class="tank-grid">
+    ${S.sd_tanks.map((t,i)=>{
+      const tWarn=t.temp&&parseFloat(t.temp)>=8;
+      return `<div class="tank-card">
+        <div class="tank-hd">SD Tank ${i+1}</div>
+        <div class="tank-bd">
+          <div class="frow" style="grid-template-columns:1fr 1fr;gap:7px">
+            <div class="fg"><label>Tank No.</label><input type="text" value="${t.no||""}" oninput="S.sd_tanks[${i}].no=this.value;save()"></div>
+            <div class="fg"><label>Product</label><input type="text" value="${t.product||""}" oninput="S.sd_tanks[${i}].product=this.value;save()"></div>
+          </div>
+          <div class="fg" style="margin-bottom:7px"><label>Temp. (°C) <span style="color:var(--red);font-size:10px">STD &lt;8°C</span></label>
+            <input type="number" step="any" value="${t.temp||""}" class="${tWarn?"fail":""}" oninput="S.sd_tanks[${i}].temp=this.value;save();this.className='${tWarn?'fail':''}';this.className=parseFloat(this.value)>=8?'fail':''"></div>
+          <div class="frow" style="grid-template-columns:1fr 1fr;gap:7px;margin-bottom:0">
+            <div class="fg"><label>Alcohol 1:1</label><input type="text" value="${t.alc11||""}" oninput="S.sd_tanks[${i}].alc11=this.value;save()"></div>
+            <div class="fg"><label>Alcohol 1:2</label><input type="text" value="${t.alc12||""}" oninput="S.sd_tanks[${i}].alc12=this.value;save()"></div>
+            <div class="fg"><label>Fat Size</label><input type="text" value="${t.fat||""}" oninput="S.sd_tanks[${i}].fat=this.value;save()"></div>
+            <div class="fg"><label>QC</label><input type="text" value="${t.qc||""}" oninput="S.sd_tanks[${i}].qc=this.value;save()"></div>
+          </div>
+        </div>
+      </div>`;}).join("")}
+    </div>
+  </div>
+</div>`;
+}
+
+// ══════════════════════════════════════════════
+//  HELPER: render param table for one phase
+// ══════════════════════════════════════════════
+function renderParamTable(phase, valsObj, keyPrefix, onChange){
+  const visParams=PARAMS.filter(p=>p[phase]!==null&&p[phase]!==undefined);
+  let sections=[...new Set(visParams.map(p=>p.sec))];
+  let rows="";
+  sections.forEach(sec=>{
+    rows+=`<tr class="sr"><td colspan="6">${sec}</td></tr>`;
+    visParams.filter(p=>p.sec===sec).forEach(p=>{
+      const v=valsObj[p.id]??""
+      const pass=evalParam(p,phase,v);
+      const ccp=!!p.isCCP;
+      rows+=`<tr class="${ccp?"ccp-row":""}">
+        <td class="tc${ccp?" ccp":""}">${ccp?"★ ":""}${p.tag}</td>
+        <td>${p.label}</td>
+        <td style="font-size:11px;color:var(--gray5)">${p.unit}</td>
+        <td class="sc">${stdLabel(p,phase)}</td>
+        <td class="ic">
+          ${p.isCheck?`<select class="pi2" data-id="${p.id}" data-phase="${phase}" data-pfx="${keyPrefix}">
+              <option value="">—</option>
+              <option${v==="ไม่รั่ว"?" selected":""}>ไม่รั่ว</option>
+              <option${v==="ON"?" selected":""}>ON</option>
+              <option${v==="OFF"?" selected":""}>OFF</option>
+            </select>`
+          :`<input type="number" step="any" value="${v}" placeholder="—" class="pi2${inputClass(pass)}" data-id="${p.id}" data-phase="${phase}" data-pfx="${keyPrefix}">`}
+        </td>
+        <td>${badgeHtml(pass,ccp)}</td>
+      </tr>`;
+    });
+  });
+  return `<div class="ptw"><table class="pt">
+    <thead><tr><th>Tag</th><th>Parameter</th><th>หน่วย</th><th>STD</th><th>ค่าที่วัด</th><th>ผล</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+
+// ══════════════════════════════════════════════
+//  SECTION: SIP / STANDBY
+// ══════════════════════════════════════════════
+function renderSIP(){
+  const sipFails=PARAMS.filter(p=>p.sip&&evalParam(p,"sip",S.sip.vals[p.id]??"")=== false);
+  const stbFails=PARAMS.filter(p=>p.stb&&evalParam(p,"stb",S.standby.vals[p.id]??"")=== false);
+  return `<div class="card">
+  <div class="ch"><span class="ct">SIP (Step 7) & Standby (Step 11)</span></div>
+  <div class="cb" style="padding:0">
+    <!-- SIP -->
+    <div class="sdiv"><span class="sn2">Step 7 — SIP / CIP AL / CIP AC</span></div>
+    <div style="padding:10px 16px 0">
+      <div class="al al-info">บันทึกค่าเดียวกันสำหรับ Step 7, 68 (CIP AL), 76 (CIP AC)</div>
+      ${sipFails.length?`<div class="al al-warn">⚠ นอก Spec: ${sipFails.map(p=>p.tag).join(", ")}</div>`:""}
+      <div class="frow" style="max-width:200px"><div class="fg"><label>เวลาบันทึก</label><input type="time" value="${S.sip.time||""}" onchange="S.sip.time=this.value;save()"></div></div>
+    </div>
+    ${renderParamTable("sip",S.sip.vals,"sip","")}
+    <!-- STANDBY -->
+    <div class="sdiv" style="margin-top:0"><span class="sn2">Step 11 — Standby</span></div>
+    <div style="padding:10px 16px 0">
+      ${stbFails.length?`<div class="al al-warn">⚠ นอก Spec: ${stbFails.map(p=>p.tag).join(", ")}</div>`:""}
+      <div class="frow" style="max-width:200px"><div class="fg"><label>เวลาบันทึก</label><input type="time" value="${S.standby.time||""}" onchange="S.standby.time=this.value;save()"></div></div>
+    </div>
+    ${renderParamTable("stb",S.standby.vals,"stb","")}
+  </div>
+</div>`;
+}
+
+// ══════════════════════════════════════════════
+//  SECTION: PRODUCTION (Hourly)
+// ══════════════════════════════════════════════
+function renderProduction(){
+  const ccpParams=PARAMS.filter(p=>p.isCCP);
+  const prodParams=PARAMS.filter(p=>p.prod!==null&&p.prod!==undefined);
+  const hours=S.prod_hourly;
+  // Build timeline header
+  let thCols=hours.map((_,i)=>`<th><input type="time" value="${hours[i].hour||""}" style="width:75px;background:transparent;border:none;color:#fff;text-align:center;font-size:11px" onchange="S.prod_hourly[${i}].hour=this.value;save()"></th>`).join("");
+  thCols+=`<th class="addth"><button onclick="addHour()">+ ชม.</button></th>`;
+
+  // CCP alert
+  let ccpFails=[];
+  hours.forEach((h,hi)=>{
+    ccpParams.forEach(p=>{
+      if(evalParam(p,"prod",h.vals[p.id]??"")=== false)ccpFails.push(`${h.hour||("ชม."+(hi+1))} ${p.tag}`);
+    });
+  });
+
+  // Sections
+  let sections=[...new Set(prodParams.map(p=>p.sec))];
+  let trows="";
+  sections.forEach(sec=>{
+    trows+=`<tr><td class="pl" colspan="1" style="font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.5px;color:var(--gray5)">${sec}</td>${hours.map(()=>"<td></td>").join("")}<td></td></tr>`;
+    prodParams.filter(p=>p.sec===sec).forEach(p=>{
+      const ccp=!!p.isCCP;
+      const cells=hours.map((h,hi)=>{
+        const v=h.vals[p.id]??"";
+        const pass=evalParam(p,"prod",v);
+        const cls=pass===false?"vf":pass===true?"vp":"";
+        return `<td class="${cls}">
+          ${p.isCheck?`<select class="phi2" data-hi="${hi}" data-id="${p.id}">
+              <option value="">—</option>
+              <option${v==="ไม่รั่ว"?" selected":""}>ไม่รั่ว</option>
+              <option${v==="ON"?" selected":""}>ON</option>
+            </select>`
+          :`<input type="number" step="any" value="${v}" placeholder="—" class="phi2" data-hi="${hi}" data-id="${p.id}">`}
+        </td>`;
+      }).join("");
+      trows+=`<tr>
+        <td class="pl ${ccp?"ccpl":""}">${ccp?"★ ":""}${p.tag} — ${p.label} <span style="font-family:monospace;font-size:10px;color:var(--gray5)">${stdLabel(p,"prod")} ${p.unit}</span></td>
+        ${cells}<td></td>
+      </tr>`;
+    });
+  });
+
+  return `<div class="card">
+  <div class="ch"><span class="ct">Production — บันทึกทุก 1 ชั่วโมง</span>
+    <span style="font-size:11px;color:var(--gray5)">${hours.length} รอบ</span></div>
+  <div class="cb" style="padding:0">
+    <div style="padding:10px 16px">
+      <div class="al al-ccp">★ CCP: <b>FIA901</b> 11,000–13,000 L/h &nbsp;·&nbsp; <b>TIA903</b> ≥125°C — เฝ้าระวังทุก 1 ชม.</div>
+      ${ccpFails.length?`<div class="al al-red">⚠ <b>CCP FAIL!</b> ${ccpFails.join(", ")}</div>`:""}
+    </div>
+    ${hours.length===0?`<div style="padding:20px;text-align:center;color:var(--gray5)">
+      <div style="font-size:32px;margin-bottom:8px">⏱</div>
+      <div>ยังไม่มีข้อมูล — กด "+ ชม." เพื่อเริ่มบันทึก</div>
+      <button class="btn btn-p" style="margin-top:12px" onclick="addHour()">+ เพิ่มชั่วโมงแรก</button>
+    </div>`:`<div class="tlw">
+    <table class="tl">
+      <thead><tr><th style="text-align:left;min-width:250px">Parameter</th>${thCols}</tr></thead>
+      <tbody>${trows}</tbody>
+    </table></div>`}
+  </div>
+</div>`;
+}
+function addHour(){S.prod_hourly.push(newHourly());save();render();}
+
+// ══════════════════════════════════════════════
+//  SECTION: CIP
+// ══════════════════════════════════════════════
+function renderCIP(){
+  function cipCard(c,ci){
+    const open=expandedCIP.has(c.id);
+    // STD check
+    const alPass=c.al.on?(parseFloat(c.al.temp)>=75&&parseFloat(c.al.conc)>=1.5&&parseFloat(c.al.conc)<=2.5&&parseFloat(c.al.flow)>=13500):null;
+    const acPass=c.ac.on?(parseFloat(c.ac.temp)>=70&&parseFloat(c.ac.conc)>=1.0&&parseFloat(c.ac.conc)<=2.0&&parseFloat(c.ac.flow)>=13500):null;
+    const resVal=parseFloat(c.residual.value||"99");
+    const resPass=isNaN(resVal)?null:resVal<=0.01;
+    const anyFail=[alPass,acPass,resPass].some(x=>x===false);
+    return `<div class="cip-card">
+      <div class="cip-hdr" onclick="toggleCIP('${c.id}')">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="cip-num">${ci+1}</span>
+          <span style="font-weight:600">${c.label||"CIP รอบที่ "+(ci+1)}</span>
+          ${anyFail?`<span class="bdg bf">FAIL</span>`:""}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="text" value="${c.label||""}" placeholder="ชื่อ/ประเภท" style="width:140px;font-size:12px" onclick="event.stopPropagation()" oninput="S.cip_rounds[${ci}].label=this.value;save()">
+          <span style="color:var(--gray5);font-size:18px">${open?"▲":"▼"}</span>
+        </div>
+      </div>
+      <div class="cip-body ${open?"open":""}">
+        <div style="padding:10px 16px">
+          <div class="al al-info">STD: <b>AL</b> Temp≥75°C, Conc 1.5–2.5%, Flow≥13,500 L/h, 30นาที &nbsp;·&nbsp; <b>AC</b> Temp≥70°C, Conc 1.0–2.0%, Flow≥13,500 L/h, 20นาที</div>
+          <div class="frow" style="max-width:400px">
+            <div class="fg"><label>เวลาเริ่ม</label><input type="time" value="${c.start||""}" onchange="S.cip_rounds[${ci}].start=this.value;save()"></div>
+            <div class="fg"><label>เวลาสิ้นสุด</label><input type="time" value="${c.end||""}" onchange="S.cip_rounds[${ci}].end=this.value;save()"></div>
+          </div>
+        </div>
+        <!-- CIP Table -->
+        <div class="ptw" style="padding:0 16px 10px">
+        <table class="pt">
+          <thead><tr><th>ประเภท</th><th>เวลา</th><th>Temp (°C)<br><span style="font-weight:400;font-size:10px">STD: AL≥75, AC≥70</span></th><th>Conc (%)<br><span style="font-weight:400;font-size:10px">STD: AL 1.5–2.5, AC 1.0–2.0</span></th><th>Flow (L/h)<br><span style="font-weight:400;font-size:10px">STD: ≥13,500</span></th><th>ผล</th></tr></thead>
+          <tbody>
+          ${[{key:"al",label:"Alkali (AL1)",tStd:75,cMin:1.5,cMax:2.5},
+             {key:"ac",label:"Acid (AC)",   tStd:70,cMin:1.0,cMax:2.0},
+             {key:"al2",label:"Alkali (AL2)",tStd:75,cMin:1.5,cMax:2.5}].map(({key,label,tStd,cMin,cMax},ki)=>{
+            const d=c[key];
+            const tPass=d.on&&d.temp?parseFloat(d.temp)>=tStd:null;
+            const cPass=d.on&&d.conc?(parseFloat(d.conc)>=cMin&&parseFloat(d.conc)<=cMax):null;
+            const fPass=d.on&&d.flow?parseFloat(d.flow)>=13500:null;
+            const rowPass=d.on?(tPass&&cPass&&fPass):null;
+            return `<tr>
+              <td><label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                <input type="checkbox" ${d.on?"checked":""} onchange="S.cip_rounds[${ci}].${key}.on=this.checked;save();render()">
+                ${label}
+              </label></td>
+              <td class="ic"><input type="time" value="${d.time||""}" style="width:90px" ${!d.on?"disabled":""} onchange="S.cip_rounds[${ci}].${key}.time=this.value;save()"></td>
+              <td class="ic"><input type="number" step="any" value="${d.temp||""}" class="${tPass===false?"fail":""}" ${!d.on?"disabled":""} oninput="S.cip_rounds[${ci}].${key}.temp=this.value;save()"></td>
+              <td class="ic"><input type="number" step="any" value="${d.conc||""}" class="${cPass===false?"fail":""}" ${!d.on?"disabled":""} oninput="S.cip_rounds[${ci}].${key}.conc=this.value;save()"></td>
+              <td class="ic"><input type="number" step="any" value="${d.flow||""}" class="${fPass===false?"fail":""}" ${!d.on?"disabled":""} oninput="S.cip_rounds[${ci}].${key}.flow=this.value;save()"></td>
+              <td>${badgeHtml(rowPass,false)}</td>
+            </tr>`;}).join("")}
+          </tbody>
+        </table>
+        </div>
+        <!-- Residual -->
+        <div style="padding:0 16px 14px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gray5);margin-bottom:8px">สารเคมีตกค้าง — STD ≤ 0.01%</div>
+          <div class="frow" style="max-width:500px">
+            <div class="fg"><label>เวลาตรวจ</label><input type="time" value="${c.residual.time||""}" onchange="S.cip_rounds[${ci}].residual.time=this.value;save()"></div>
+            <div class="fg"><label>จุดตรวจ</label><input type="text" value="${c.residual.point||""}" oninput="S.cip_rounds[${ci}].residual.point=this.value;save()"></div>
+            <div class="fg"><label>ค่าที่วัด (%)</label>
+              <div style="display:flex;align-items:center;gap:8px">
+                <input type="number" step="any" value="${c.residual.value||""}" class="${resPass===false?"fail":""}" style="max-width:90px" oninput="S.cip_rounds[${ci}].residual.value=this.value;save()">
+                ${badgeHtml(resPass,false)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  return `<div class="card">
+  <div class="ch"><span class="ct">การทำความสะอาดเครื่อง (CIP)</span>
+    <button class="btn btn-s" style="padding:4px 12px;font-size:12px" onclick="S.cip_rounds.push(newCIP());expandedCIP.add(S.cip_rounds[S.cip_rounds.length-1].id);save();render()">+ เพิ่มรอบ CIP</button>
+  </div>
+  <div class="cb">
+  ${S.cip_rounds.map((c,i)=>cipCard(c,i)).join("")}
+  </div>
+</div>`;
+}
+function toggleCIP(id){
+  if(expandedCIP.has(id))expandedCIP.delete(id);else expandedCIP.add(id);
+  render();
+}
+
+// ══════════════════════════════════════════════
+//  SECTION: SUMMARY
+// ══════════════════════════════════════════════
+function renderSummary(){
+  const clOK=CL.filter(c=>S.checklist[c.no]==="OK").length;
+  const clNG=CL.filter(c=>S.checklist[c.no]==="NG").length;
+  const clTotal=CL.length;
+  // CCP check
+  let ccpFails=[];
+  S.prod_hourly.forEach((h,hi)=>{
+    PARAMS.filter(p=>p.isCCP).forEach(p=>{
+      if(evalParam(p,"prod",h.vals[p.id]??"")=== false)
+        ccpFails.push(`รอบ${hi+1} ${p.tag}`);
+    });
+  });
+  const prodRounds=S.prod_hourly.length;
+  const cipRounds=S.cip_rounds.length;
+  return `<div class="card">
+  <div class="ch"><span class="ct">สรุปประจำวัน</span><span style="font-size:11px;color:var(--gray5)">${S.date} Shift ${S.shift||"—"} OP: ${S.operator||"—"}</span></div>
+  <div class="cb">
+    <div class="sg">
+      <div class="sc2"><div class="sl">Pre-Start Check</div><div class="sv ${clNG>0?"r":clOK===clTotal?"g":"a"}">${clOK}/${clTotal}</div><div style="font-size:11px;color:var(--gray5)">${clNG>0?clNG+" NG":clOK===clTotal?"ผ่านทั้งหมด":"ยังไม่ครบ"}</div></div>
+      <div class="sc2"><div class="sl">Production Rounds</div><div class="sv g">${prodRounds}</div><div style="font-size:11px;color:var(--gray5)">รอบการบันทึก</div></div>
+      <div class="sc2"><div class="sl">CCP Status</div><div class="sv ${ccpFails.length>0?"r":"g"}">${ccpFails.length>0?"FAIL":"PASS"}</div><div style="font-size:11px;color:var(--gray5)">${ccpFails.length>0?ccpFails.length+" จุด":"ผ่านทั้งหมด"}</div></div>
+      <div class="sc2"><div class="sl">CIP Rounds</div><div class="sv g">${cipRounds}</div><div style="font-size:11px;color:var(--gray5)">รอบทำความสะอาด</div></div>
+    </div>
+    ${ccpFails.length?`<div class="al al-red">⚠ <b>CCP FAIL!</b> ${ccpFails.join(", ")}</div>`:`<div class="al al-ok">✓ ไม่พบ CCP Fail ในรอบการผลิตนี้</div>`}
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--gray3)">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gray5);margin-bottom:8px">หมายเหตุ</div>
+      <textarea placeholder="หมายเหตุเพิ่มเติม..." rows="3" style="width:100%;" oninput="S.remark=this.value;save()">${S.remark||""}</textarea>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn btn-g" onclick="exportExcel().catch(e=>alert(e.message))">⬇ Export Excel</button>
+    </div>
+  </div>
+</div>`;
+}
+
+// ══════════════════════════════════════════════
+//  BIND EVENTS (input delegation)
+// ══════════════════════════════════════════════
+function bindAll(){
+  document.querySelectorAll(".pi2").forEach(el=>{
+    el.addEventListener("change",function(){
+      const id=this.dataset.id, phase=this.dataset.phase, pfx=this.dataset.pfx;
+      if(phase==="sip")S.sip.vals[id]=this.value;
+      else if(phase==="stb")S.standby.vals[id]=this.value;
+      save();
+      // re-evaluate badge inline
+      const p=PARAMS.find(x=>x.id===id);
+      if(p){
+        const pass=evalParam(p,phase,this.value);
+        const td=this.closest("td").nextElementSibling;
+        if(td)td.innerHTML=badgeHtml(pass,!!p.isCCP);
+        if(!p.isCheck){this.className="pi2"+inputClass(pass);}
+      }
+    });
+    el.addEventListener("input",function(){
+      const id=this.dataset.id, phase=this.dataset.phase;
+      if(phase==="sip")S.sip.vals[id]=this.value;
+      else if(phase==="stb")S.standby.vals[id]=this.value;
+      save();
+      const p=PARAMS.find(x=>x.id===id);
+      if(p&&!p.isCheck){
+        const pass=evalParam(p,phase,this.value);
+        const td=this.closest("td").nextElementSibling;
+        if(td)td.innerHTML=badgeHtml(pass,!!p.isCCP);
+        this.className="pi2"+inputClass(pass);
+      }
+    });
+  });
+  document.querySelectorAll(".phi2").forEach(el=>{
+    el.addEventListener("change",function(){
+      const hi=parseInt(this.dataset.hi), id=this.dataset.id;
+      S.prod_hourly[hi].vals[id]=this.value;
+      save();
+      const p=PARAMS.find(x=>x.id===id);
+      if(p){
+        const pass=evalParam(p,"prod",this.value);
+        const td=this.closest("td");
+        if(td){td.className=pass===false?"vf":pass===true?"vp":"";}
+      }
+    });
+    el.addEventListener("input",function(){
+      const hi=parseInt(this.dataset.hi), id=this.dataset.id;
+      S.prod_hourly[hi].vals[id]=this.value;
+      save();
+      const p=PARAMS.find(x=>x.id===id);
+      if(p&&!p.isCheck){
+        const pass=evalParam(p,"prod",this.value);
+        const td=this.closest("td");
+        if(td){td.className=pass===false?"vf":pass===true?"vp":"";}
+      }
+    });
+  });
+}
+
+// ══════════════════════════════════════════════
+//  EXPORT EXCEL
+// ══════════════════════════════════════════════
+async function exportExcel(){
+  const ExcelJS=window.ExcelJS;
+  const wb=new ExcelJS.Workbook();
+  wb.creator="PAST-9 Digital Check Sheet";
+  const NAVY="1A3356",WHITE="FFFFFF",GRAY1="F9FAFB",GRAY2="F3F4F6",GRAY5="6B7280",
+        GREEN="16A34A",RED="DC2626",CCP_FG="7C3AED",CCP_BG="F5F3FF";
+
+  function xCell(ws,r,c,val,opt={}){
+    const cell=ws.getCell(r,c);
+    cell.value=val;
+    if(opt.bold)cell.font={...(cell.font||{}),bold:true};
+    if(opt.fg)cell.font={...(cell.font||{}),color:{argb:"FF"+opt.fg}};
+    if(opt.bg)cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF"+opt.bg}};
+    if(opt.h)cell.alignment={horizontal:opt.h};
+    cell.alignment={...(cell.alignment||{}),vertical:"middle",wrapText:true};
+  }
+  function xHdr(ws,r,cols){
+    cols.forEach((c,i)=>{xCell(ws,r,i+1,c,{bold:true,fg:WHITE,bg:NAVY});});
+    ws.getRow(r).height=16;
+  }
+  function xSec(ws,r,label,ncols){
+    ws.mergeCells(r,1,r,ncols);
+    xCell(ws,r,1,label,{bold:true,fg:WHITE,bg:"0F2040"});
+    ws.getRow(r).height=14;
+  }
+  function xBadge(ws,r,c,pass){
+    if(pass===null){xCell(ws,r,c,"—",{fg:GRAY5,h:"center"});return;}
+    xCell(ws,r,c,pass?"PASS":"FAIL",{bold:true,fg:pass?GREEN:RED,h:"center"});
+  }
+  function xDocHdr(ws,title){
+    ws.mergeCells(1,1,1,8);
+    xCell(ws,1,1,"F-PS-Q-070 · CP-MEIJI CO., LTD",{bold:true,fg:WHITE,bg:NAVY});
+    ws.mergeCells(2,1,2,8);
+    xCell(ws,2,1,title,{bold:true,fg:NAVY});
+    ws.mergeCells(3,1,3,4);
+    xCell(ws,3,1,`วันที่: ${S.date}`,{});
+    ws.mergeCells(3,5,3,8);
+    xCell(ws,3,5,`Operator: ${S.operator} | Shift: ${S.shift}`,{});
+    [1,2,3].forEach(r=>ws.getRow(r).height=16);
+    return 4;
+  }
+
+  // ── Sheet 1: Overview ──
+  const ws1=wb.addWorksheet("ภาพรวม");
+  ws1.views=[{showGridLines:false}];
+  [30,15,15,15,15,15,15,15].forEach((w,i)=>ws1.getColumn(i+1).width=w);
+  let row=xDocHdr(ws1,"Pasteurizer 9 — บันทึกการผลิต");
+  xSec(ws1,row,"Pre-Start Checklist",8); row++;
+  xHdr(ws1,row,["รายการ","STD","ผล","","","","",""]); row++;
+  CL.forEach(c=>{
+    const v=S.checklist[c.no]||"";
+    xCell(ws1,row,1,`${c.no}. ${c.lbl}`);
+    xCell(ws1,row,2,c.std,{fg:GRAY5,h:"center"});
+    xCell(ws1,row,3,v,{bold:true,h:"center",fg:v==="NG"?RED:v==="OK"?GREEN:GRAY5});
+    ws1.getRow(row).height=14; row++;
+  });
+  row++;
+  xSec(ws1,row,"SD Tank QC",8); row++;
+  xHdr(ws1,row,["SD Tank","Product","Temp(°C)","Alcohol 1:1","Alcohol 1:2","Fat Size","QC","OP"]); row++;
+  S.sd_tanks.forEach((t,i)=>{
+    if(!t.product)return;
+    const tWarn=t.temp&&parseFloat(t.temp)>=8;
+    xCell(ws1,row,1,`SD Tank ${i+1}`);
+    xCell(ws1,row,2,t.product,{bold:true});
+    xCell(ws1,row,3,t.temp,{h:"center",fg:tWarn?RED:undefined});
+    xCell(ws1,row,4,t.alc11,{h:"center"});
+    xCell(ws1,row,5,t.alc12,{h:"center"});
+    xCell(ws1,row,6,t.fat,{h:"center"});
+    xCell(ws1,row,7,t.qc,{h:"center"});
+    ws1.getRow(row).height=14; row++;
+  });
+  row++;
+  xSec(ws1,row,"หมายเหตุ",8); row++;
+  xCell(ws1,row,1,S.remark||"—"); ws1.getRow(row).height=30;
+
+  // ── Sheet 2: SIP / Standby ──
+  const ws2=wb.addWorksheet("SIP-Standby");
+  ws2.views=[{showGridLines:false}];
+  [35,12,12,12,12,12].forEach((w,i)=>ws2.getColumn(i+1).width=w);
+  row=xDocHdr(ws2,"SIP / Standby Parameters");
+  ["sip","stb"].forEach(phase=>{
+    const label=phase==="sip"?"SIP (Step 7/68/76)":"Standby (Step 11)";
+    const valsObj=phase==="sip"?S.sip.vals:S.standby.vals;
+    const time=phase==="sip"?S.sip.time:S.standby.time;
+    xSec(ws2,row,label,6); row++;
+    xCell(ws2,row,1,"เวลาบันทึก",{fg:GRAY5,bg:GRAY1}); xCell(ws2,row,2,time||"—",{bold:true,bg:GRAY1}); row++;
+    xHdr(ws2,row,["Tag","Parameter","หน่วย","STD","ค่าที่วัด","ผล"]); row++;
+    let sec="";
+    PARAMS.filter(p=>p[phase]!==null&&p[phase]!==undefined).forEach(p=>{
+      if(p.sec!==sec){sec=p.sec;ws2.mergeCells(row,1,row,6);xCell(ws2,row,1,sec,{bold:false,fg:GRAY5,bg:GRAY2});ws2.getRow(row).height=12;row++;}
+      const v=valsObj[p.id]??"";
+      const pass=evalParam(p,phase,v);
+      const ccp=!!p.isCCP;
+      xCell(ws2,row,1,(ccp?"★ ":"")+p.tag,{bold:ccp,fg:ccp?CCP_FG:GRAY5,bg:ccp?CCP_BG:null});
+      xCell(ws2,row,2,p.label,{bg:ccp?CCP_BG:null});
+      xCell(ws2,row,3,p.unit,{fg:GRAY5,h:"center",bg:ccp?CCP_BG:null});
+      xCell(ws2,row,4,stdLabel(p,phase),{fg:GRAY5,h:"center",bg:ccp?CCP_BG:null});
+      xCell(ws2,row,5,v,{bold:!!v,h:"center",bg:ccp?CCP_BG:null});
+      xBadge(ws2,row,6,pass);
+      ws2.getRow(row).height=14; row++;
+    });
+    row++;
+  });
+
+  // ── Sheet 3: Production Hourly ──
+  const ws3=wb.addWorksheet("Production-Hourly");
+  ws3.views=[{showGridLines:false}];
+  const nhours=S.prod_hourly.length;
+  const ncols=2+nhours;
+  [40,12,...Array(nhours).fill(14)].forEach((w,i)=>ws3.getColumn(i+1).width=w);
+  row=xDocHdr(ws3,"Production — บันทึกรายชั่วโมง");
+  xHdr(ws3,row,["Parameter","STD",...S.prod_hourly.map((h,i)=>h.hour||`ชม.${i+1}`)]); row++;
+  let sec3="";
+  PARAMS.filter(p=>p.prod!==null&&p.prod!==undefined).forEach(p=>{
+    if(p.sec!==sec3){
+      sec3=p.sec;
+      ws3.mergeCells(row,1,row,ncols);
+      xCell(ws3,row,1,sec3,{fg:GRAY5,bg:GRAY2});
+      ws3.getRow(row).height=12; row++;
+    }
+    const ccp=!!p.isCCP;
+    xCell(ws3,row,1,(ccp?"★ ":"")+p.tag+" — "+p.label,{bold:ccp,fg:ccp?CCP_FG:GRAY5,bg:ccp?CCP_BG:null});
+    xCell(ws3,row,2,stdLabel(p,"prod")+" "+p.unit,{fg:GRAY5,h:"center",bg:ccp?CCP_BG:null});
+    S.prod_hourly.forEach((h,hi)=>{
+      const v=h.vals[p.id]??"";
+      const pass=evalParam(p,"prod",v);
+      xCell(ws3,row,3+hi,v,{bold:!!v,h:"center",bg:ccp?CCP_BG:null,fg:pass===false?RED:undefined});
+    });
+    ws3.getRow(row).height=14; row++;
+  });
+
+  // ── Sheet 4: CIP ──
+  const ws4=wb.addWorksheet("CIP");
+  ws4.views=[{showGridLines:false}];
+  [20,20,15,15,15,10].forEach((w,i)=>ws4.getColumn(i+1).width=w);
+  row=xDocHdr(ws4,"CIP Records");
+  S.cip_rounds.forEach((c,ci)=>{
+    xSec(ws4,row,`CIP รอบที่ ${ci+1} — ${c.label||""}`,6); row++;
+    xCell(ws4,row,1,"เวลาเริ่ม",{fg:GRAY5,bg:GRAY1}); xCell(ws4,row,2,c.start||"—",{bold:true,bg:GRAY1});
+    xCell(ws4,row,3,"เวลาสิ้นสุด",{fg:GRAY5,bg:GRAY1}); xCell(ws4,row,4,c.end||"—",{bold:true,bg:GRAY1});
+    ws4.getRow(row).height=14; row++;
+    xHdr(ws4,row,["ประเภท","เวลา","Temp (°C)","Conc (%)","Flow (L/h)","ผล"]); row++;
+    [["al","Alkali AL1",75,1.5,2.5],["ac","Acid AC",70,1.0,2.0],["al2","Alkali AL2",75,1.5,2.5]].forEach(([key,lbl,tStd,cMin,cMax])=>{
+      const d=c[key];
+      if(!d.on){xCell(ws4,row,1,lbl,{fg:GRAY5});ws4.mergeCells(row,2,row,6);xCell(ws4,row,2,"ไม่ได้ทำ",{fg:GRAY5,h:"center"});ws4.getRow(row).height=14;row++;return;}
+      const pass=(parseFloat(d.temp)>=tStd)&&(parseFloat(d.conc)>=cMin&&parseFloat(d.conc)<=cMax)&&(parseFloat(d.flow)>=13500);
+      xCell(ws4,row,1,lbl,{bold:true});
+      xCell(ws4,row,2,d.time,{h:"center"});
+      xCell(ws4,row,3,d.temp,{h:"center",fg:parseFloat(d.temp)<tStd?RED:undefined});
+      xCell(ws4,row,4,d.conc,{h:"center"});
+      xCell(ws4,row,5,d.flow,{h:"center"});
+      xBadge(ws4,row,6,pass);
+      ws4.getRow(row).height=14; row++;
+    });
+    // Residual
+    const rv=parseFloat(c.residual.value||"99");
+    const rp=isNaN(rv)?null:rv<=0.01;
+    xCell(ws4,row,1,"สารเคมีตกค้าง (STD≤0.01%)",{fg:GRAY5,bg:GRAY1});
+    xCell(ws4,row,2,c.residual.time||"—",{bg:GRAY1});
+    xCell(ws4,row,3,c.residual.point||"—",{bg:GRAY1});
+    xCell(ws4,row,4,(c.residual.value||"—")+"%",{bold:true,bg:GRAY1,h:"center"});
+    xBadge(ws4,row,5,rp);
+    ws4.getRow(row).height=14; row+=2;
+  });
+
+  // Download
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=`PAST-9_${S.date}.xlsx`; a.click();
+  setTimeout(()=>{if(confirm("Export เรียบร้อย!\nต้องการล้างข้อมูลเพื่อเริ่มรอบใหม่?"))newDay();},300);
+}
+
+// ══════════════════════════════════════════════
+//  NEW DAY / INIT
+// ══════════════════════════════════════════════
+function newDay(){
+  if(!confirm("ล้างข้อมูลทั้งหมดและเริ่มวันใหม่?\nกด Export ก่อนถ้ายังไม่ได้บันทึก"))return;
+  localStorage.removeItem("past9_v1");
+  S=newState();
+  expandedCIP=new Set(S.cip_rounds.map(c=>c.id));
+  cur=0;save();render();
+}
+
+setInterval(()=>{
+  document.getElementById("clock").textContent=new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",hour12:false});
+},1000);
+load();render();
+</script>
+</body>
+</html>
